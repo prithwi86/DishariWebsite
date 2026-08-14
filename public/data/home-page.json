@@ -5,7 +5,7 @@
         "Welcome to Dishari Boston!"
       ],
       "body_text": [
-        "Founded on January 15th, 2025, Dishari is a dynamic nonprofit organization dedicated to preserving and promoting cultural heritage, fostering community well-being, and celebrating diversity among South Asian community in greater Boston area.",
+        "Founded on January 15th, 2025, Dishari is a dynamic nonprofit 501(c)(3) tax-exempt organization dedicated to preserving and promoting cultural heritage, fostering community well-being, and celebrating diversity among South Asian community in greater Boston area.",
         "Inspired by the values of inclusion, coexistence, resilience, and creativity, Dishari serves as a vibrant hub for cultural exchange, lifelong friendship, and communal growth. At Dishari, we believe in the power of collective effort and shared dreams.",
         "Our events are designed to inspire collaboration among individuals, organizations, and institutions who share our vision of building a more connected and compassionate world.",
         "These events are not only social gatherings but also serve as a testament to the enduring strength of our heritage and the unity of our community."
@@ -18,11 +18,12 @@
         "include_subfolders": true,
         "tag": "carousel",
         "urls": [
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_Agomoni_2026_New_Banner_Website?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_KumarWS_V2?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_Retrodictions_Website?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_Fashion_Show_Website?_a=BAMAOGWQ0",
           "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_KS_Agomoni_Flier_LS_jvkmik?_a=BAMAOGWQ0",
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_Agomoni_2026_V1_Website_wd8tdj?_a=BAMAOGWQ0",
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/DISHARI_PRESENTS_w5l8q3?_a=BAMAOGWQ0",
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_Melodies_Reloaded_kngf7o?_a=BAMAOGWQ0"
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_Timeless_Website?_a=BAMAOGWQ0"
         ]
       }
     },
@@ -33,14 +34,25 @@
         "include_subfolders": false,
         "tag": "",
         "urls": [
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/1_lkfgiw?_a=BAMAOGWQ0",
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/4_r1inah?_a=BAMAOGWQ0",
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/3_hjtsbv?_a=BAMAOGWQ0",
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/2_iumkey?_a=BAMAOGWQ0",
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/8_bjuxg8?_a=BAMAOGWQ0",
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/6_kwmmi3?_a=BAMAOGWQ0",
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/5_hsvvoq?_a=BAMAOGWQ0",
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/9_bk2mha?_a=BAMAOGWQ0"
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/IMG_299811?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/IMG_24731?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/IMG_05261?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/IMG_034111?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/IMG_01401?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/9?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/8?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/6?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/5?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/4?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/3?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/2?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/1?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/PoushUtsav_Img46?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/IMG_301711?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/IMG_2344?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/IMG_2343?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/IMG_2342?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/IMG_2341?_a=BAMAOGWQ0"
         ]
       }
     },
@@ -51,17 +63,17 @@
         "include_subfolders": false,
         "tag": "",
         "urls": [
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/watertown?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/LeaderBank?_a=BAMAOGWQ0",
           "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/guru_tax_frbrqu?_a=BAMAOGWQ0",
           "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/tob1_ssu7gc?_a=BAMAOGWQ0",
           "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/Perez_bvham3?_a=BAMAOGWQ0",
           "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/RSM_rmaj7n?_a=BAMAOGWQ0",
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/list_rz4tim?_a=BAMAOGWQ0",
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/list_rz4tim.zip?_a=BAMAOGWQ0",
           "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/ellen_tfqepe?_a=BAMAOGWQ0",
           "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/EJ_lgjpiq?_a=BAMAOGWQ0",
           "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/cramsn_ovqdht?_a=BAMAOGWQ0",
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/Bob_gmryjl?_a=BAMAOGWQ0",
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/barbara_h7tnle?_a=BAMAOGWQ0",
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/banks_uuc0gx?_a=BAMAOGWQ0"
+          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_250/Bob_gmryjl?_a=BAMAOGWQ0"
         ]
       }
     },

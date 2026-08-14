@@ -1,40 +1,10 @@
 {
   "events": [
     {
-      "id": "Picnic2026",
-      "order": 1,
-      "title": "Dishari Picnic 2026",
-      "banner": "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner?_a=BAMAOGWQ0",
-      "details": {
-        "description": [
-          "Dishari Picnic 2026 is a relaxed summer gathering where our Bengali community comes together over food, adda, and games in the Boston area 🧺🌳.",
-          "Please use this form to register your group so we can plan meals and activities thoughtfully.",
-          "By signing up, you help Dishari continue its mission of celebrating Bengali culture and creating a welcoming space for friends, families, and new community members.",
-          "We look forward to sharing the day with you."
-        ],
-        "date": "06/13/2026",
-        "time": "",
-        "venue": "Hopkinton State Park, Hopkinton, MA",
-        "address": "",
-        "img_urls": [],
-        "video_urls": [],
-        "donation": {},
-        "registrations": [
-          {
-            "button_text": "Event Registration",
-            "external_url": "https://www.zeffy.com/en-US/ticketing/dishari-picnic--2026",
-            "internal_url": "",
-            "_embeded_form": "<div style=\"position:relative;overflow:hidden;height:450px;width:100%;padding-top:450px;\"><iframe title='Donation form powered by Zeffy' style='position: absolute; border: 0; top:0;left:0;bottom:0;right:0;width:100%;height:100%' src='https://www.zeffy.com/embed/ticketing/dishari-picnic--2026' allowpaymentrequest allowTransparency=\"true\"></iframe></div>"
-          }
-        ]
-      },
-      "sub_events": []
-    },
-    {
       "id": "Agomoni2026",
       "order": 2,
       "title": "Dishari Agomoni 2026",
-      "banner": "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_Agomoni_2026_V1_Website_wd8tdj?_a=BAMAOGWQ0",
+      "banner": "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_Agomoni_2026_New_Banner_Website?_a=BAMAOGWQ0",
       "details": {
         "description": [
           "AGOMONI – THE RISING",
@@ -48,9 +18,7 @@
         "time": "",
         "venue": "Littleton High School",
         "address": "56 King Street, Littleton, MA 01460",
-        "img_urls": [
-          "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/DISHARI_PRESENTS_w5l8q3?_a=BAMAOGWQ0"
-        ],
+        "img_urls": [],
         "video_urls": [
           "https://www.facebook.com/reel/948376574310106",
           "https://www.facebook.com/reel/26013520011630186",
@@ -58,41 +26,38 @@
         ],
         "donation": {
           "button_text": "Become a Donor for Agomoni 2026",
-          "external_url": "https://www.zeffy.com/en-US/donation-form/dishari-donation-form",
+          "external_url": "https://www.zeffy.com/en-US/ticketing/dishari-donation-form--2026",
           "internal_url": "",
           "embeded_form": "",
           "donation_table": [
             {
               "order": 1,
               "category": "Platinum",
-              "amount": "$1,000",
+              "amount": "$1,000 or more",
               "perks": [
                 "✓ Special mention from Event Stage",
                 "✓ UPTO 6 RESERVED SEATS for FRIENDs & FAMILY",
-                "✓ Meet & Greet and 1 photo with Jisshu Sengupta",
-                "✓ Dinner Voucher for UPTO 6 Friends & Family",
-                "✓ Reserved Parking for 1 car"
+                "✓ Meet & Greet with Jisshu Sengupta",
+                "✓ Dinner & Snacks Voucher for UPTO 6 Friends & Family"
               ]
             },
             {
               "order": 2,
               "category": "Gold",
-              "amount": "$600",
+              "amount": "$500",
               "perks": [
-                "✓ UPTO 4 RESERVED SEATS for FAMILY",
-                "✓ Meet & Greet and 1 photo with Jisshu Sengupta",
-                "✓ Dinner Voucher for UPTO 4 Family members",
-                "✓ Reserved Parking for 1 car"
+                "✓ UPTO 4 RESERVED SEATS for FRIENDs & FAMILY",
+                "✓ Meet & Greet with Jisshu Sengupta",
+                "✓ Dinner Voucher for UPTO 4 FRIENDs & Family"
               ]
             },
             {
               "order": 3,
               "category": "Silver",
-              "amount": "$300",
+              "amount": "$250",
               "perks": [
-                "✓ 2 RESERVED SEATS for FRIEND & FAMILY",
-                "✓ Meet & Greet and 1 photo with Jisshu Sengupta",
-                "✓ Dinner Voucher for 2 Family members"
+                "✓ TWO RESERVED SEATS for family",
+                "✓ Meet & Greet with Jisshu Sengupta"
               ]
             }
           ]
@@ -101,8 +66,74 @@
       },
       "sub_events": [
         {
+          "id": "MASTER_CLASS_WITH_KS",
+          "order": 1,
+          "title": "🔥 Master Class with Kumar Sharma 🔥",
+          "banner": "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_KumarWS_V2?_a=BAMAOGWQ0",
+          "details": {
+            "description": [
+              "🔥 FIRST TIME IN BOSTON! 🔥",
+              "Dishari is bringing an unique opportunity to the Dance Community in Boston - An Exclusive Master Class with Kumar Sharma – one of India’s most celebrated dance artists, renowned for his electrifying blend of Fusion Kathak & Bollywood Dance.",
+              "This is your chance to learn directly from the maestro in an immersive 2-hour intensive mentoring session.",
+              "💃 Who Can Join?",
+              "Whether you’re a beginner, intermediate, or a seasoned dancer, this workshop is for you!",
+              "Come experience Kumar Sharma’s signature style, master new techniques, and take your performance skills to the next level.",
+              "🎟️ Register Today",
+              "Don’t miss this rare opportunity!! Gather your friends, secure your spot, and avail this rare opportunity brought to you by Dishari.",
+              "💰 Registration Fee",
+              "• $40 per person",
+              "• $150 for a group of 5 participants",
+              "\n✨ Workshop Details"
+            ],
+            "date": "10/11/2026",
+            "time": "TBA",
+            "venue": "TBA",
+            "address": "",
+            "img_urls": [
+              "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/MasterClass_KS_Website?_a=BAMAOGWQ0"
+            ],
+            "video_urls": [],
+            "registrations": [
+              {
+                "button_text": "MASTER CLASS with Kumar Sharma",
+                "external_url": "https://www.zeffy.com/en-US/ticketing/masterclass-with-kumar-sharma",
+                "internal_url": "",
+                "embeded_form": ""
+              }
+            ]
+          }
+        },
+        {
+          "id": "Jisshu_The_Retrodictions",
+          "order": 1,
+          "title": "Jisshu & The Retrodictions",
+          "banner": "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_Retrodictions_Website?_a=BAMAOGWQ0",
+          "details": {
+            "description": [
+              "🔥 HISTORY IN THE MAKING! 🔥",
+              "\nFor the very first time in North America, Jisshu & The Retrodictions are set to take the stage—and we are incredibly honored that they have chosen Dishari Agomoni 2026 as the platform to launch their debut U.S. tour!",
+              "\nGet ready for an unforgettable musical journey where nostalgia meets electrifying energy.",
+              "From soul-stirring melodies to high-octane dance numbers that will have you on your feet, The Retrodictions bring a unique retro-modern sound and leading the charge is none other than the charismatic Jisshu Sengupta—beloved actor, performer, and entertainer—bringing his signature charm and stage presence to Boston for an experience unlike anything you have seen before. Don`t miss it!!"
+            ],
+            "date": "",
+            "time": "",
+            "venue": "",
+            "address": "",
+            "img_urls": [],
+            "video_urls": [],
+            "registrations": [
+              {
+                "button_text": "",
+                "external_url": "",
+                "internal_url": "",
+                "embeded_form": ""
+              }
+            ]
+          }
+        },
+        {
           "id": "DANCE_WITH_KUMAR_SHARMA",
-          "order": 2,
+          "order": 3,
           "title": "DANCE WITH KUMAR SHARMA",
           "banner": "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_KS_Agomoni_Flier_LS_jvkmik?_a=BAMAOGWQ0",
           "details": {
@@ -135,9 +166,9 @@
         },
         {
           "id": "MELODIES_RELOADED",
-          "order": 1,
+          "order": 4,
           "title": "🎶✨ DISHARI NEXT-GEN PRESENTS — MELODIES RELOADED at Agomoni - The Rising ✨🎶",
-          "banner": "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_Melodies_Reloaded_kngf7o?_a=BAMAOGWQ0",
+          "banner": "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_Timeless_Website?_a=BAMAOGWQ0",
           "details": {
             "description": [
               "Dishari proudly brings an exciting musical journey — “Melodies Reloaded” -  a vibrant kids’ music segment directed by the immensely talented Shovan Ganguly🌟.",
@@ -166,6 +197,28 @@
               }
             ]
           }
+        },
+        {
+          "id": "BEYOND_THE_RUNWAY",
+          "order": 2,
+          "title": "🎭 WHERE FASHION MEETS STORYTELLING at Agomoni - The Rising 🎭",
+          "banner": "https://res.cloudinary.com/dqcmzcbrp/image/upload/c_limit,f_auto,q_auto,w_1200/Banner_Fashion_Show_Website?_a=BAMAOGWQ0",
+          "details": {
+            "description": [
+              "BEYOND THE RUNWAY  is not just a fashion show.",
+              " It's a visual storytelling experience that explores identity, belonging, and the journey of finding home between cultures.",
+              "Through immersive visuals, music, fashion, and powerful storytelling, Beyond the Runway brings to life emotions many of us have felt—but rarely seen on stage.",
+              "Join Dishari Agomoni for an experience that goes beyond fashion and into the stories that shape who we are.",
+              "Because some journeys never truly end—they simply become part of who we are."
+            ],
+            "date": "",
+            "time": "",
+            "venue": "",
+            "address": "",
+            "img_urls": [],
+            "video_urls": [],
+            "registrations": []
+          }
         }
       ]
     }
@@ -173,7 +226,7 @@
   "metadata": {
     "source": "Cloudinary",
     "folder": "Dishari/Upcoming",
-    "total_events": 2,
-    "generated_at": "2026-06-01T03:20:54.180Z"
+    "total_events": 1,
+    "generated_at": "2026-08-14T08:05:26.963Z"
   }
 }
