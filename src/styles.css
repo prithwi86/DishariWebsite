@@ -544,7 +544,7 @@ h3 {
 
 .carousel-reg-btn {
     position: absolute;
-    bottom: 1.25rem;
+    top: 1.25rem;
     right: 1.25rem;
     display: inline-flex;
     align-items: center;
@@ -6181,6 +6181,15 @@ h3 {
         object-fit: contain;
     }
 
+    .carousel-reg-btn {
+        top: 0.6rem;
+        right: 0.6rem;
+        padding: 0.35rem 0.7rem;
+        font-size: 0.7rem;
+        gap: 0.3rem;
+        border-radius: 6px;
+    }
+
     .carousel-caption {
         padding: 1.5rem;
     }
@@ -6633,6 +6642,14 @@ h3 {
 }
 
 @media (max-width: 400px) {
+    .carousel-reg-btn {
+        top: 0.4rem;
+        right: 0.4rem;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.6rem;
+        gap: 0.25rem;
+    }
+
     .logo h1 {
         font-size: 1.2rem;
     }
