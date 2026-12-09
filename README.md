@@ -130,6 +130,17 @@ VITE_SMTP2GO_API_KEY=your_api_key
 VITE_SMTP2GO_SENDER=web.admin@dishariboston.org
 ```
 
+## Archiving Past Events
+
+Admins archive finished events from **Dashboard → Archive Events** (`/admin/archive-events`):
+
+- Pick an upcoming event, confirm its title/date, optionally upload photos, and choose the banner (keep the event's current banner or use one of the photos). Photos are uploaded straight to Cloudinary under `Dishari/Past Events/<event id>` using a signature from `/api/cloudinary-sign.php`, which verifies the caller's Google sign-in and the `web-admin.json` allowlist.
+- The event is added to `past-events-index.json` (in Cloudinary, with its details and sub-events) and removed from `upcoming-events.json`. Past events are sorted by `date`, newest first; each can be hidden.
+- The sync script (`npm run sync`) builds `past-events.json` from that index. If the index doesn't exist, it falls back to the legacy `<N>_<Name>` folders.
+- Changes are saved to Cloudinary only — run the **Deploy to Prod** / **Deploy to Dev** workflow to publish.
+
+First-time setup: `node scripts/seed-past-events-index.js --upload` creates the index from the existing past-event folders (run without `--upload` for a dry run). Set `CLOUDINARY_PAST_EVENTS_INDEX_ID` (sync/seed) and `VITE_PAST_EVENTS_INDEX_ID` (admin UI) to use a separate test index instead of `past-events-index.json`. The workflows also pass `GOOGLE_CLIENT_ID` to PHP via `.htaccess` so the sign endpoint can check the token audience.
+
 ## Deployment
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for hosting instructions on Hostinger.

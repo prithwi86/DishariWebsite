@@ -55,6 +55,36 @@ function cloudinaryDevApi() {
         }
       })
 
+      // POST /api/cloudinary/sign — signed params for browser → Cloudinary photo uploads
+      // (mirrors public/api/cloudinary-sign.php, minus the Google token check for local dev)
+      server.middlewares.use('/api/cloudinary/sign', async (req, res) => {
+        res.setHeader('Content-Type', 'application/json')
+        if (req.method !== 'POST') {
+          res.statusCode = 405
+          return res.end(JSON.stringify({ error: 'POST only' }))
+        }
+        const chunks = []
+        for await (const chunk of req) chunks.push(chunk)
+        const { eventId, banner } = JSON.parse(Buffer.concat(chunks).toString() || '{}')
+        if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(eventId || '')) {
+          res.statusCode = 400
+          return res.end(JSON.stringify({ error: 'Invalid eventId' }))
+        }
+
+        const baseFolder = process.env.CLOUDINARY_PAST_EVENTS_FOLDER || 'Dishari/Past Events'
+        const params = {
+          asset_folder: `${baseFolder}/${eventId}`,
+          timestamp: String(Math.floor(Date.now() / 1000)),
+          unique_filename: 'true',
+          use_filename: 'true',
+          ...(banner ? { tags: 'banner' } : {}),
+        }
+        const toSign = Object.keys(params).sort().map((k) => `${k}=${params[k]}`).join('&')
+        const { default: crypto } = await import('crypto')
+        const signature = crypto.createHash('sha1').update(toSign + apiSecret).digest('hex')
+        res.end(JSON.stringify({ cloudName, apiKey, signature, params }))
+      })
+
       // POST /api/cloudinary/upload — upload JSON back to Cloudinary
       server.middlewares.use('/api/cloudinary/upload', async (req, res) => {
         if (req.method !== 'POST') {

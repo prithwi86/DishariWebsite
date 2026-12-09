@@ -3,6 +3,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef } f
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
 const ALLOWED_DOMAIN = import.meta.env.VITE_ALLOWED_DOMAIN || 'dishariboston.org'
 const SESSION_KEY = 'dishari_admin_auth'
+const CREDENTIAL_KEY = 'dishari_admin_credential'
 
 const AuthContext = createContext(null)
 
@@ -14,6 +15,7 @@ function decodeJwtPayload(token) {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)      // { name, email, picture, hd }
+  const [credential, setCredential] = useState(null) // Google ID token, sent to server-verified endpoints
   const [error, setError] = useState(null)
   const [gsiReady, setGsiReady] = useState(false)
   const gsiInitialised = useRef(false)
@@ -23,6 +25,7 @@ export function AuthProvider({ children }) {
     try {
       const stored = sessionStorage.getItem(SESSION_KEY)
       if (stored) setUser(JSON.parse(stored))
+      setCredential(sessionStorage.getItem(CREDENTIAL_KEY))
     } catch { /* ignore corrupt data */ }
   }, [])
 
@@ -35,6 +38,14 @@ export function AuthProvider({ children }) {
     }
   }, [user])
 
+  useEffect(() => {
+    if (credential) {
+      sessionStorage.setItem(CREDENTIAL_KEY, credential)
+    } else {
+      sessionStorage.removeItem(CREDENTIAL_KEY)
+    }
+  }, [credential])
+
   const handleCredentialResponse = useCallback((response) => {
     try {
       const payload = decodeJwtPayload(response.credential)
@@ -42,6 +53,7 @@ export function AuthProvider({ children }) {
       if (payload.hd !== ALLOWED_DOMAIN) {
         setError(`Access denied. Only @${ALLOWED_DOMAIN} accounts are allowed.`)
         setUser(null)
+        setCredential(null)
         return
       }
 
@@ -51,10 +63,12 @@ export function AuthProvider({ children }) {
         picture: payload.picture,
         hd: payload.hd,
       })
+      setCredential(response.credential)
       setError(null)
     } catch {
       setError('Failed to verify credentials.')
       setUser(null)
+      setCredential(null)
     }
   }, [])
 
@@ -91,6 +105,7 @@ export function AuthProvider({ children }) {
 
   const signOut = useCallback(() => {
     setUser(null)
+    setCredential(null)
     setError(null)
     if (window.google?.accounts?.id) {
       window.google.accounts.id.disableAutoSelect()
@@ -114,7 +129,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ user, error, gsiReady, signOut, promptSignIn, renderSignInButton }}>
+    <AuthContext.Provider value={{ user, credential, error, gsiReady, signOut, promptSignIn, renderSignInButton }}>
       {children}
     </AuthContext.Provider>
   )
