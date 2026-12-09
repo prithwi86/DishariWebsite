@@ -25,6 +25,8 @@ const homePagePublicId = process.env.CLOUDINARY_HOME_PAGE_ID || 'home-page.json'
 const webAdminPublicId = process.env.CLOUDINARY_WEB_ADMIN_ID || 'web-admin.json';
 const magazinePublicId = process.env.CLOUDINARY_MAGAZINE_ID || 'magazine.json';
 const magazineFolder = process.env.CLOUDINARY_MAGAZINE_FOLDER || 'Dishari/Magazine';
+const pastEventsIndexPublicId = process.env.CLOUDINARY_PAST_EVENTS_INDEX_ID || 'past-events-index.json';
+// Only applies to the legacy "<N>_<Name>" folder discovery (used when no index file exists)
 const maxPastEvents = 3;
 const allowSelfSigned = process.env.CLOUDINARY_ALLOW_SELF_SIGNED_CERTS === 'true';
 
@@ -218,19 +220,108 @@ async function syncHomePage() {
 // Past events sync
 // ---------------------------------------------------------------------------
 
-async function syncPastEvents() {
-  // Read output filename from home-page.json
-  const homePagePath = resolve(ROOT, 'public', 'data', 'home-page.json');
-  let pastEventsFileName = 'past-events.json';
-  try {
-    const homeData = JSON.parse(readFileSync(homePagePath, 'utf-8'));
-    pastEventsFileName = homeData.body?.past_events?.json_file || pastEventsFileName;
-  } catch (err) {
-    console.warn(`  Could not read home-page.json for past_events config: ${err.message}. Using default filename.`);
+const PAST_EVENT_IMAGE_FORMATS = ['jpg', 'png', 'webp', 'jpeg', 'gif', 'avif'];
+
+/**
+ * List the photos in an asset folder and resolve the banner.
+ * Banner priority: explicit bannerUrl (e.g. reused promo banner) > image tagged
+ * "banner" in the folder > first image. A banner picked from the folder is
+ * excluded from the gallery.
+ */
+async function loadEventMedia(folderPath, bannerUrl = '') {
+  const resources = await listAllInAssetFolder(folderPath);
+  const images = resources.filter((r) => PAST_EVENT_IMAGE_FORMATS.includes(r.format));
+  images.sort((a, b) => a.public_id.localeCompare(b.public_id));
+
+  let banner = bannerUrl;
+  let bannerId = null;
+  if (!banner) {
+    const bannerResource = (await findBannerInFolder(folderPath)) || images[0];
+    if (bannerResource) {
+      banner = toOptimizedUrl(bannerResource.public_id);
+      bannerId = bannerResource.asset_id || bannerResource.public_id;
+    }
   }
 
-  console.log(`\n--- Syncing past events (folder: ${pastEventsFolder}, output: ${pastEventsFileName}) ---`);
+  return {
+    banner,
+    images: images
+      .filter((r) => (r.asset_id || r.public_id) !== bannerId)
+      .map((r) => toOptimizedUrl(r.public_id)),
+  };
+}
 
+/**
+ * Fetch the past-events index (managed from the Admin UI). Returns the entries
+ * array, or null when the index does not exist yet so the caller can fall back
+ * to the legacy folder discovery.
+ */
+async function fetchPastEventsIndex() {
+  const rawUrl = `https://res.cloudinary.com/${cloudName}/raw/upload/${pastEventsIndexPublicId}`;
+  try {
+    const res = await fetch(rawUrl);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!Array.isArray(data.events)) throw new Error('missing "events" array');
+    console.log(`  Using past-events index "${pastEventsIndexPublicId}" (${data.events.length} entr${data.events.length === 1 ? 'y' : 'ies'})`);
+    return data.events;
+  } catch (err) {
+    console.log(`  No usable past-events index (${err.message}). Falling back to "<N>_<Name>" folder discovery.`);
+    return null;
+  }
+}
+
+/** Dated events first (newest first), then undated ones by legacy orderNo. */
+function comparePastEntries(a, b) {
+  if (a.date && b.date) return b.date.localeCompare(a.date);
+  if (a.date) return -1;
+  if (b.date) return 1;
+  const orderA = typeof a.orderNo === 'number' ? a.orderNo : Infinity;
+  const orderB = typeof b.orderNo === 'number' ? b.orderNo : Infinity;
+  if (orderA !== orderB) return orderA - orderB;
+  return (a.title || '').localeCompare(b.title || '');
+}
+
+async function buildPastEventsFromIndex(entries) {
+  const sorted = [...entries].sort(comparePastEntries);
+  const events = [];
+
+  for (const entry of sorted) {
+    if (!entry.id || !entry.title) {
+      console.warn('  Skipping index entry without id/title:', JSON.stringify(entry).slice(0, 120));
+      continue;
+    }
+    if (entry.hidden) {
+      console.log(`  Skipping hidden event "${entry.id}"`);
+      continue;
+    }
+
+    const folder = entry.folder || `${pastEventsFolder}/${entry.id}`;
+    console.log(`  Listing images in: "${folder}"`);
+    const media = await loadEventMedia(folder, entry.banner_url);
+    console.log(`  "${entry.id}": ${media.images.length} gallery image(s), banner: ${media.banner ? 'yes' : 'none'}`);
+    if (!media.banner && media.images.length === 0) {
+      console.warn(`  Skipping "${entry.id}" — no banner and no images.`);
+      continue;
+    }
+
+    events.push({
+      id: entry.id,
+      title: entry.title,
+      orderNo: events.length + 1,
+      date: entry.date || '',
+      banner: media.banner,
+      images: media.images,
+      ...(entry.archivedAt && { archivedAt: entry.archivedAt }),
+      ...(entry.details && { details: entry.details }),
+      ...(Array.isArray(entry.sub_events) && entry.sub_events.length > 0 && { sub_events: entry.sub_events }),
+    });
+  }
+
+  return events;
+}
+
+async function buildPastEventsFromFolders() {
   // 1. List sub-folders under the past-events root
   const { folders } = await cloudinary.api.sub_folders(pastEventsFolder);
   console.log(`Found ${folders.length} sub-folder(s):`, folders.map((f) => ({ name: f.name, path: f.path })));
@@ -258,46 +349,44 @@ async function syncPastEvents() {
   const events = [];
   for (const ev of topEvents) {
     console.log(`  Listing images in: "${ev.path}"`);
-    const resources = await listAllInAssetFolder(ev.path);
-    console.log(`  Found ${resources.length} image(s)`);
-    if (resources.length === 0) continue;
-
-    // Filter to image formats (jpg, png, webp, etc.)
-    const images = resources.filter((r) =>
-      ['jpg', 'png', 'webp', 'jpeg', 'gif', 'avif'].includes(r.format)
-    );
-
-    // Sort by public_id for deterministic order
-    images.sort((a, b) => a.public_id.localeCompare(b.public_id));
-
-    // Determine banner: search for image tagged "banner" in this folder, else first image
-    const taggedBanner = await findBannerInFolder(ev.path);
-    const bannerResource = taggedBanner || images[0];
-
-    if (!bannerResource) continue;
-
-    const bannerFilename = bannerResource.public_id.split('/').pop();
-    console.log(`  Banner selected: "${bannerFilename}" (tagged: ${!!taggedBanner})`);
-    const bannerUrl = toOptimizedUrl(bannerResource.public_id);
-    // Exclude the banner from the gallery images (match by asset_id for reliability)
-    const bannerId = bannerResource.asset_id || bannerResource.public_id;
-    const imageUrls = images
-      .filter((r) => (r.asset_id || r.public_id) !== bannerId)
-      .map((r) => toOptimizedUrl(r.public_id));
+    const media = await loadEventMedia(ev.path);
+    console.log(`  Found ${media.images.length} gallery image(s), banner: ${media.banner ? 'yes' : 'none'}`);
+    if (!media.banner) continue;
 
     events.push({
       id: ev.name.replace(/\s+/g, '_'),
       title: ev.title,
       orderNo: ev.orderNo,
-      banner: bannerUrl,
-      images: imageUrls,
+      banner: media.banner,
+      images: media.images,
     });
   }
+
+  return events;
+}
+
+async function syncPastEvents() {
+  // Read output filename from home-page.json
+  const homePagePath = resolve(ROOT, 'public', 'data', 'home-page.json');
+  let pastEventsFileName = 'past-events.json';
+  try {
+    const homeData = JSON.parse(readFileSync(homePagePath, 'utf-8'));
+    pastEventsFileName = homeData.body?.past_events?.json_file || pastEventsFileName;
+  } catch (err) {
+    console.warn(`  Could not read home-page.json for past_events config: ${err.message}. Using default filename.`);
+  }
+
+  console.log(`\n--- Syncing past events (folder: ${pastEventsFolder}, output: ${pastEventsFileName}) ---`);
+
+  const indexEntries = await fetchPastEventsIndex();
+  const events = indexEntries
+    ? await buildPastEventsFromIndex(indexEntries)
+    : await buildPastEventsFromFolders();
 
   const output = {
     events,
     metadata: {
-      source: 'Cloudinary',
+      source: indexEntries ? `Cloudinary (${pastEventsIndexPublicId})` : 'Cloudinary',
       folder: pastEventsFolder,
       total_events: events.length,
       generated_at: new Date().toISOString(),
