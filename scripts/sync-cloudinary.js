@@ -84,8 +84,10 @@ async function listAllInAssetFolder(folderPath) {
 }
 
 async function findBannerInFolder(folderPath) {
+  // Newest tagged image wins, so re-uploading a banner replaces the previous one
   const res = await cloudinary.search
     .expression(`asset_folder="${folderPath}" AND tags=banner`)
+    .sort_by('created_at', 'desc')
     .max_results(1)
     .execute();
   const found = (res.resources || [])[0] || null;
@@ -119,12 +121,16 @@ function parseEventFolder(folderName) {
  * Reads folder, include_subfolders, and tag from the JSON itself.
  * Sorts results by order-N tag if present (e.g. order-1, order-2).
  */
-async function resolveImageUrls(config, { width = 1200 } = {}) {
+async function resolveImageUrls(config, { width = 1200, excludeFolders = [] } = {}) {
   const folder = config.folder;
   const tag = config.tag || '';
   const includeSubfolders = config.include_subfolders === true;
 
   if (!folder) return [];
+
+  const isExcluded = (resource) => excludeFolders.some((f) => (
+    resource.asset_folder === f || (resource.asset_folder || '').startsWith(`${f}/`)
+  ));
 
   // Extract order from tags like "order-1", "order-2"
   const getOrder = (resource) => {
@@ -154,7 +160,7 @@ async function resolveImageUrls(config, { width = 1200 } = {}) {
     const seen = new Set();
     return allResources
       .filter((r) => {
-        if (!r.public_id || seen.has(r.public_id)) return false;
+        if (!r.public_id || seen.has(r.public_id) || isExcluded(r)) return false;
         seen.add(r.public_id);
         return true;
       })
@@ -165,7 +171,7 @@ async function resolveImageUrls(config, { width = 1200 } = {}) {
   // No tag — just list all images in folder, sorted by order tag
   const resources = await listAllInAssetFolder(folder);
   return resources
-    .filter((r) => typeof r.public_id === 'string' && r.public_id.length > 0)
+    .filter((r) => typeof r.public_id === 'string' && r.public_id.length > 0 && !isExcluded(r))
     .sort((a, b) => getOrder(a) - getOrder(b))
     .map((r) => toOptimizedUrl(r.public_id, { width }));
 }
@@ -187,7 +193,11 @@ async function syncHomePage() {
   // --- Upcoming Events ---
   const upcomingConfig = body.upcoming_events?.img_urls || {};
   console.log(`  Upcoming events: folder="${upcomingConfig.folder}", tag="${upcomingConfig.tag}", subfolders=${upcomingConfig.include_subfolders}`);
-  const upcomingUrls = await resolveImageUrls(upcomingConfig);
+  // Events that were archived keep their photos in the upcoming folder; keep them out of the carousel
+  const archived = (await fetchPastEventsIndex()) || [];
+  const archivedFolders = archived.filter((e) => e.id).map((e) => `${upcomingConfig.folder}/${e.id}`);
+  if (archivedFolders.length > 0) console.log(`  Excluding archived event folder(s): ${archivedFolders.join(', ')}`);
+  const upcomingUrls = await resolveImageUrls(upcomingConfig, { excludeFolders: archivedFolders });
   console.log(`  Found ${upcomingUrls.length} upcoming image(s).`);
   if (body.upcoming_events?.img_urls) body.upcoming_events.img_urls.urls = upcomingUrls;
 

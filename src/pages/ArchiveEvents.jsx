@@ -1,8 +1,10 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { CLOUD_NAME } from '../utils/cloudinary'
-import { usDateToIso, isEnded, isValidEventId, buildArchiveEntry } from '../utils/archiveEvents'
+import { CLOUD_NAME, PAST_EVENTS_FOLDER } from '../utils/cloudinary'
+import {
+  usDateToIso, isEnded, isValidEventId, buildArchiveEntry, isSupportedPhoto, pastEventFolderName,
+} from '../utils/archiveEvents'
 
 const UPCOMING_ID = import.meta.env.VITE_UPCOMING_EVENTS_ID || 'upcoming-events.json'
 const PAST_INDEX_ID = import.meta.env.VITE_PAST_EVENTS_INDEX_ID || 'past-events-index.json'
@@ -30,11 +32,11 @@ async function saveRaw(id, data) {
 }
 
 /** Upload one photo straight to Cloudinary using a server-signed request. */
-async function uploadPhoto(file, eventId, isBanner, credential) {
+async function uploadPhoto(file, folderName, isBanner, credential) {
   const signRes = await fetch(SIGN_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ idToken: credential, eventId, banner: isBanner }),
+    body: JSON.stringify({ idToken: credential, folderName, banner: isBanner }),
   })
   const signed = await signRes.json().catch(() => ({}))
   if (!signRes.ok) throw new Error(signed.error || 'Could not get upload signature')
@@ -50,22 +52,22 @@ async function uploadPhoto(file, eventId, isBanner, credential) {
   if (!res.ok) throw new Error(body.error?.message || 'Upload failed')
 }
 
-function ArchiveModal({ event, resolvedEvent, credential, onClose, onDone }) {
-  const source = resolvedEvent || event
-  const currentBanner = resolvedEvent?.banner || event.banner || ''
-
-  const [title, setTitle] = useState(source.title || event.id)
-  const [date, setDate] = useState(usDateToIso(source.details?.date))
-  const [files, setFiles] = useState([])
-  const [bannerChoice, setBannerChoice] = useState(currentBanner ? 'current' : '')
-  const [busy, setBusy] = useState(false)
-  const [progress, setProgress] = useState('')
-  const [error, setError] = useState('')
-
-  useEffect(() => () => files.forEach((f) => URL.revokeObjectURL(f.preview)), []) // eslint-disable-line react-hooks/exhaustive-deps
+/**
+ * Photo chooser with thumbnails and a banner selector.
+ * `keepOption` shows a "Keep current banner" choice (value 'current'); otherwise one of the photos must be picked.
+ */
+function PhotoPicker({ files, setFiles, bannerChoice, setBannerChoice, keepOption, currentBanner, busy, onReject }) {
+  const filesRef = useRef(files)
+  filesRef.current = files
+  useEffect(() => () => filesRef.current.forEach((f) => URL.revokeObjectURL(f.preview)), [])
 
   function addFiles(fileList) {
-    const added = Array.from(fileList).map((file) => ({
+    const picked = Array.from(fileList)
+    const rejected = picked.filter((f) => !isSupportedPhoto(f.name))
+    onReject(rejected.length
+      ? `Skipped ${rejected.length} unsupported file(s) (${rejected.slice(0, 3).map((f) => f.name).join(', ')}${rejected.length > 3 ? ', …' : ''}). Use JPG, PNG, WebP, GIF or AVIF — iPhone HEIC photos must be converted first.`
+      : '')
+    const added = picked.filter((f) => isSupportedPhoto(f.name)).map((file) => ({
       key: `${file.name}-${file.size}-${file.lastModified}`,
       file,
       preview: URL.createObjectURL(file),
@@ -79,8 +81,55 @@ function ArchiveModal({ event, resolvedEvent, credential, onClose, onDone }) {
 
   function removeFile(key) {
     setFiles((prev) => prev.filter((f) => f.key !== key))
-    if (bannerChoice === key) setBannerChoice(currentBanner ? 'current' : '')
+    if (bannerChoice === key) setBannerChoice(keepOption ? 'current' : '')
   }
+
+  return (
+    <>
+      <div className="arch-field">
+        <span>Photos <small>(max {MAX_FILE_MB} MB each; JPG, PNG, WebP, GIF, AVIF)</small></span>
+        <input type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.avif,image/jpeg,image/png,image/webp,image/gif,image/avif" multiple disabled={busy}
+          onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
+      </div>
+
+      <div className="arch-field">
+        <span>Banner</span>
+        <div className="arch-thumbs">
+          {keepOption && (
+            <label className={`arch-thumb ${bannerChoice === 'current' ? 'arch-thumb-selected' : ''}`}>
+              {currentBanner && <img src={currentBanner} alt="Current banner" />}
+              <span><input type="radio" name="banner" checked={bannerChoice === 'current'} onChange={() => setBannerChoice('current')} disabled={busy} /> Keep current banner</span>
+            </label>
+          )}
+          {files.map((f) => (
+            <label key={f.key} className={`arch-thumb ${bannerChoice === f.key ? 'arch-thumb-selected' : ''}`}>
+              <img src={f.preview} alt={f.file.name} />
+              <span>
+                <input type="radio" name="banner" checked={bannerChoice === f.key} onChange={() => setBannerChoice(f.key)} disabled={busy} /> Use as banner
+                {f.uploaded && <i className="fas fa-check arch-uploaded" title="Uploaded"></i>}
+              </span>
+              {!busy && !f.uploaded && (
+                <button type="button" className="arch-thumb-remove" onClick={(e) => { e.preventDefault(); removeFile(f.key) }} title="Remove">×</button>
+              )}
+            </label>
+          ))}
+        </div>
+      </div>
+    </>
+  )
+}
+
+function ArchiveModal({ event, resolvedEvent, credential, onClose, onDone }) {
+  const source = resolvedEvent || event
+  const currentBanner = resolvedEvent?.banner || event.banner || ''
+
+  const [title, setTitle] = useState(source.title || event.id)
+  const [date, setDate] = useState(usDateToIso(source.details?.date))
+  const [files, setFiles] = useState([])
+  const [bannerChoice, setBannerChoice] = useState(currentBanner ? 'current' : '')
+  const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState('')
+  const [error, setError] = useState('')
 
   async function submit() {
     setError('')
@@ -144,35 +193,10 @@ function ArchiveModal({ event, resolvedEvent, credential, onClose, onDone }) {
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={busy} />
         </label>
 
-        <div className="arch-field">
-          <span>Photos <small>(optional, max {MAX_FILE_MB} MB each)</small></span>
-          <input type="file" accept="image/*" multiple disabled={busy}
-            onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} />
-        </div>
-
-        <div className="arch-field">
-          <span>Banner</span>
-          <div className="arch-thumbs">
-            {currentBanner && (
-              <label className={`arch-thumb ${bannerChoice === 'current' ? 'arch-thumb-selected' : ''}`}>
-                <img src={currentBanner} alt="Current banner" />
-                <span><input type="radio" name="banner" checked={bannerChoice === 'current'} onChange={() => setBannerChoice('current')} disabled={busy} /> Keep current banner</span>
-              </label>
-            )}
-            {files.map((f) => (
-              <label key={f.key} className={`arch-thumb ${bannerChoice === f.key ? 'arch-thumb-selected' : ''}`}>
-                <img src={f.preview} alt={f.file.name} />
-                <span>
-                  <input type="radio" name="banner" checked={bannerChoice === f.key} onChange={() => setBannerChoice(f.key)} disabled={busy} /> Use as banner
-                  {f.uploaded && <i className="fas fa-check arch-uploaded" title="Uploaded"></i>}
-                </span>
-                {!busy && !f.uploaded && (
-                  <button type="button" className="arch-thumb-remove" onClick={(e) => { e.preventDefault(); removeFile(f.key) }} title="Remove">×</button>
-                )}
-              </label>
-            ))}
-          </div>
-        </div>
+        <PhotoPicker
+          files={files} setFiles={setFiles} bannerChoice={bannerChoice} setBannerChoice={setBannerChoice}
+          keepOption={!!currentBanner} currentBanner={currentBanner} busy={busy} onReject={setError}
+        />
 
         <p className="arch-hint">
           Description, venue, date and sub-events are kept with the archived event. Donation tiers and registration links are dropped.
@@ -192,6 +216,77 @@ function ArchiveModal({ event, resolvedEvent, credential, onClose, onDone }) {
   )
 }
 
+/** Adds photos (and optionally a new banner) to an event that is already in the past-events index. */
+function AddPhotosModal({ row, currentBanner, credential, onClose, onDone }) {
+  const folderName = pastEventFolderName(row, PAST_EVENTS_FOLDER)
+  const [files, setFiles] = useState([])
+  const [bannerChoice, setBannerChoice] = useState('current')
+  const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState('')
+  const [error, setError] = useState(folderName ? '' : `This event's photo folder (${row.folder}) is outside "${PAST_EVENTS_FOLDER}", so photos can't be added here.`)
+
+  async function submit() {
+    setError('')
+    if (files.length === 0) return setError('Choose at least one photo.')
+    const tooBig = files.find((f) => f.file.size > MAX_FILE_MB * 1024 * 1024)
+    if (tooBig) return setError(`"${tooBig.file.name}" is larger than ${MAX_FILE_MB} MB.`)
+    if (!credential && !import.meta.env.DEV) return setError('Your sign-in has expired. Sign out and sign in again.')
+
+    setBusy(true)
+    try {
+      const pending = files.filter((f) => !f.uploaded)
+      for (const [i, item] of pending.entries()) {
+        setProgress(`Uploading photo ${i + 1} of ${pending.length}…`)
+        await uploadPhoto(item.file, folderName, bannerChoice === item.key, credential)
+        setFiles((prev) => prev.map((f) => (f.key === item.key ? { ...f, uploaded: true } : f)))
+      }
+
+      if (bannerChoice !== 'current') {
+        // An explicit banner_url would override the newly tagged banner photo
+        setProgress('Updating banner…')
+        const index = await fetchRaw(PAST_INDEX_ID)
+        if (!index) throw new Error('Past-events index not found.')
+        const events = (index.events || []).map((e) => {
+          if (e.id !== row.id) return e
+          const { banner_url: _removed, ...rest } = e
+          return rest
+        })
+        await saveRaw(PAST_INDEX_ID, { ...index, events })
+      }
+
+      onDone(`Added ${files.length} photo(s) to "${row.title}". Publish the site to make them live.`)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+      setProgress('')
+    }
+  }
+
+  return (
+    <div className="arch-modal-backdrop" onClick={busy ? undefined : onClose}>
+      <div className="arch-modal" onClick={(e) => e.stopPropagation()}>
+        <h2>Add photos to “{row.title}”</h2>
+
+        <PhotoPicker
+          files={files} setFiles={setFiles} bannerChoice={bannerChoice} setBannerChoice={setBannerChoice}
+          keepOption currentBanner={currentBanner} busy={busy} onReject={setError}
+        />
+
+        {progress && <div className="admin-status admin-status-info">{progress}</div>}
+        {error && <div className="admin-status admin-status-error">{error}</div>}
+
+        <div className="arch-modal-actions">
+          <button className="admin-btn" onClick={onClose} disabled={busy}>Cancel</button>
+          <button className="admin-btn admin-btn-save" onClick={submit} disabled={busy || !folderName}>
+            <i className="fas fa-cloud-arrow-up"></i> {busy ? 'Uploading…' : 'Upload photos'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function ArchiveEvents() {
   const { user, credential } = useAuth()
   const navigate = useNavigate()
@@ -202,6 +297,7 @@ function ArchiveEvents() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [target, setTarget] = useState(null)
+  const [photoTarget, setPhotoTarget] = useState(null)
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -219,12 +315,18 @@ function ArchiveEvents() {
     setLoading(true)
     setError('')
     try {
-      const [master, resolved, index] = await Promise.all([
+      const [master, resolved, index, pastResolved] = await Promise.all([
         fetchRaw(UPCOMING_ID),
         fetch('/data/upcoming-events.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : { events: [] })),
         fetchRaw(PAST_INDEX_ID),
+        fetch('/data/past-events.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : { events: [] })).catch(() => ({ events: [] })),
       ])
-      setData({ master: master || { events: [] }, resolved: resolved.events || [], index })
+      setData({
+        master: master || { events: [] },
+        resolved: resolved.events || [],
+        index,
+        pastBanners: Object.fromEntries((pastResolved.events || []).map((e) => [e.id, e.banner])),
+      })
       setRows(index?.events || [])
     } catch (err) {
       setError(err.message)
@@ -339,6 +441,9 @@ function ArchiveEvents() {
                     <label className="arch-hide">
                       <input type="checkbox" checked={!!row.hidden} onChange={(e) => updateRow(row.id, { hidden: e.target.checked })} /> Hidden
                     </label>
+                    <button className="admin-btn" onClick={() => { setNotice(''); setPhotoTarget(row) }}>
+                      <i className="fas fa-images"></i> Add photos
+                    </button>
                   </div>
                 ))}
               </div>
@@ -360,6 +465,16 @@ function ArchiveEvents() {
           credential={credential}
           onClose={() => setTarget(null)}
           onDone={(msg) => { setTarget(null); setNotice(msg); load() }}
+        />
+      )}
+
+      {photoTarget && (
+        <AddPhotosModal
+          row={photoTarget}
+          currentBanner={photoTarget.banner_url || data?.pastBanners?.[photoTarget.id] || ''}
+          credential={credential}
+          onClose={() => setPhotoTarget(null)}
+          onDone={(msg) => { setPhotoTarget(null); setNotice(msg); load() }}
         />
       )}
     </div>

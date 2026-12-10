@@ -20,6 +20,26 @@ export function isValidEventId(id) {
   return /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(id || '')
 }
 
+export const SUPPORTED_PHOTO_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif']
+
+/** The site only shows these formats (e.g. HEIC from iPhones is ignored), so reject others up front. */
+export function isSupportedPhoto(filename) {
+  const ext = (filename || '').split('.').pop().toLowerCase()
+  return SUPPORTED_PHOTO_EXTENSIONS.includes(ext)
+}
+
+/**
+ * The sub-folder (under the past-events folder) that holds an index entry's photos.
+ * Entries without an explicit `folder` use <base>/<id>. Returns null for folders outside the base.
+ */
+export function pastEventFolderName(entry, baseFolder) {
+  if (!entry.folder) return entry.id
+  const prefix = `${baseFolder}/`
+  if (!entry.folder.startsWith(prefix)) return null
+  const name = entry.folder.slice(prefix.length)
+  return name && !name.includes('/') ? name : null
+}
+
 /** Drop details that only matter before the event (donation tiers, registrations, promo gallery). */
 function stripDetails(details = {}) {
   const { donation, registrations, img_urls, ...rest } = details

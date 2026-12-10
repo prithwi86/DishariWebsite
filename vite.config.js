@@ -67,15 +67,15 @@ function cloudinaryDevApi() {
         }
         const chunks = []
         for await (const chunk of req) chunks.push(chunk)
-        const { eventId, banner } = JSON.parse(Buffer.concat(chunks).toString() || '{}')
-        if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(eventId || '')) {
+        const { folderName, banner } = JSON.parse(Buffer.concat(chunks).toString() || '{}')
+        if (!/^[A-Za-z0-9][A-Za-z0-9 _-]{0,99}$/.test(folderName || '')) {
           res.statusCode = 400
-          return res.end(JSON.stringify({ error: 'Invalid eventId' }))
+          return res.end(JSON.stringify({ error: 'Invalid folderName' }))
         }
 
         const baseFolder = process.env.CLOUDINARY_PAST_EVENTS_FOLDER || 'Dishari/Past Events'
         const params = {
-          asset_folder: `${baseFolder}/${eventId}`,
+          asset_folder: `${baseFolder}/${folderName}`,
           timestamp: String(Math.floor(Date.now() / 1000)),
           unique_filename: 'true',
           use_filename: 'true',

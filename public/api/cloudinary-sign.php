@@ -13,7 +13,9 @@
  *   ALLOWED_DOMAIN                   (optional – defaults to dishariboston.org)
  *   CLOUDINARY_PAST_EVENTS_FOLDER    (optional – defaults to "Dishari/Past Events")
  *
- * Request:  POST { idToken, eventId, banner: bool }
+ * Request:  POST { idToken, folderName, banner: bool }
+ *           folderName is the event's sub-folder under the past-events folder
+ *           (e.g. "Agomoni2026" or "1_Picnic 2026").
  * Response: { cloudName, apiKey, signature, params: { ... } }
  */
 
@@ -51,7 +53,7 @@ if (!$cloudName || !$apiKey || !$apiSecret) {
 
 $input = json_decode(file_get_contents('php://input'), true);
 $idToken = $input['idToken'] ?? '';
-$eventId = $input['eventId'] ?? '';
+$folderName = $input['folderName'] ?? '';
 $banner  = !empty($input['banner']);
 
 // ── Verify the caller is an allow-listed admin ─────────────────
@@ -87,14 +89,14 @@ if (is_readable($adminFile)) {
 }
 
 // ── Validate input ─────────────────────────────────────────────
-if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9_\-]{0,99}$/', $eventId)) {
-    fail(400, 'Invalid eventId');
+if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9 _\-]{0,99}$/', $folderName)) {
+    fail(400, 'Invalid folderName');
 }
 
 // ── Sign a fixed set of upload params ──────────────────────────
 $baseFolder = getenv('CLOUDINARY_PAST_EVENTS_FOLDER') ?: 'Dishari/Past Events';
 $params = [
-    'asset_folder'    => "$baseFolder/$eventId",
+    'asset_folder'    => "$baseFolder/$folderName",
     'timestamp'       => (string)time(),
     'unique_filename' => 'true',
     'use_filename'    => 'true',
