@@ -2,6 +2,9 @@ import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { stripCommentedFields } from '../utils/jsonHelper'
 
+// The Events page lists every past event; the home page only shows the latest few
+const MAX_HOME_EVENTS = 3
+
 function PastEventCard({ event }) {
   const [currentSrc, setCurrentSrc] = useState(event.banner || '')
   const timerRef = useRef(null)
@@ -70,7 +73,7 @@ function PastEvents() {
       })
       .then((res) => res.json())
       .then((raw) => stripCommentedFields(raw))
-      .then((data) => setEvents(data.events || []))
+      .then((data) => setEvents((data.events || []).slice(0, MAX_HOME_EVENTS)))
       .catch((err) => console.error('Error loading past events:', err))
   }, [])
 

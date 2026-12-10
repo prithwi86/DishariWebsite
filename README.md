@@ -130,6 +130,32 @@ VITE_SMTP2GO_API_KEY=your_api_key
 VITE_SMTP2GO_SENDER=web.admin@dishariboston.org
 ```
 
+## Archiving Past Events
+
+Admins archive finished events from **Dashboard → Archive Events** (`/admin/archive-events`):
+
+- Pick an upcoming event, confirm its title/date, optionally upload photos, and choose the banner (keep the event's current banner or use one of the photos). Photos are uploaded straight to Cloudinary under `Dishari/Past Events/<event id>` using a signature from `/api/cloudinary-sign.php`, which verifies the caller's Google sign-in and the `web-admin.json` allowlist.
+- The event is added to `past-events-index.json` (in Cloudinary, with its details and sub-events) and removed from `upcoming-events.json`. Past events are sorted by `date`, newest first; each can be hidden.
+- The sync script (`npm run sync`) builds `past-events.json` from that index. If the index doesn't exist, it falls back to the legacy `<N>_<Name>` folders.
+- Changes are saved to Cloudinary only — run the **Deploy to Prod** / **Deploy to Dev** workflow to publish.
+
+First-time setup: `node scripts/seed-past-events-index.js --upload` creates the index from the existing past-event folders (run without `--upload` for a dry run). Local dev, dev and prod all share one Cloudinary account, so archiving writes to the real data. To test safely, use a separate personal Cloudinary account:
+
+1. Create `.env.personal.local` (gitignored) with that account's `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, plus `VITE_CLOUDINARY_CLOUD_NAME` (same cloud name) and `CLOUDINARY_ALLOW_SELF_SIGNED_CERTS=true` if you need it.
+2. `node scripts/copy-cloudinary-test-account.js` (dry run) then `... --copy` copies the admin JSON files and every folder under `Dishari/` into it (skipping Cloudinary's `samples`). The Dishari account is only read.
+3. Point the tools at it with `DISHARI_ENV_FILE`, e.g. in PowerShell: `$env:DISHARI_ENV_FILE='.env.personal.local'; node scripts/seed-past-events-index.js --upload` (creates the index there), then `$env:DISHARI_ENV_FILE='.env.personal.local'; npm run dev`.
+4. Clear it afterwards: `Remove-Item Env:DISHARI_ENV_FILE`.
+
+Everything else still reads `public/data` locally, and the `.env.personal.local` values override `.env.local`. The workflows also pass `GOOGLE_CLIENT_ID` to PHP via `.htaccess` so the sign endpoint can check the token audience.
+
+## Adding Upcoming Events
+
+On **Archive Events** click **Add upcoming event** (`/admin/upcoming-events/new`). The form mirrors `upcoming-events.json`: title, ID, display order, date/time/venue/address, description (one paragraph per line), video links, registration buttons, an optional donation button with sponsorship tiers, and any number of sub-events (each with its own details, registration buttons and images). Saving appends the event to `upcoming-events.json` in Cloudinary (after checking the ID isn't already used by an upcoming or past event).
+
+- Images are uploaded to `Dishari/Upcoming/<id>` (and `<id>/<subId>` for sub-events). The banner is stored as `Banner_<id>_…`, which is how the sync finds it; other images become the event gallery. "Show these images in the home-page carousel" tags them `carousel` + `order-N`.
+- `scope: "upcoming"` in `/api/cloudinary-sign.php` signs those uploads (optional env var `CLOUDINARY_UPCOMING_FOLDER`).
+- Like archiving, this only writes to Cloudinary; publish the site to make it live.
+
 ## Deployment
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for hosting instructions on Hostinger.

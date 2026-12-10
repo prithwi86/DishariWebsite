@@ -6,6 +6,7 @@
     { "id": "video_urls.json", "label": "Video URLs" },
     { "id": "home-page.json", "label": "Home Page" },
     { "id": "press_release.json", "label": "Press Releases" },
-    { "id": "magazine.json", "label": "Magazine Archive" }
+    { "id": "magazine.json", "label": "Magazine Archive" },
+    { "id": "past-events-index.json", "label": "Past Events Index" }
   ]
 }

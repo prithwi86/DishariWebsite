@@ -42,6 +42,7 @@ jobs:
             echo "SetEnv CLOUDINARY_CLOUD_NAME ${{ secrets.CLOUDINARY_CLOUD_NAME }}"
             echo "SetEnv CLOUDINARY_API_KEY ${{ secrets.CLOUDINARY_API_KEY }}"
             echo "SetEnv CLOUDINARY_API_SECRET ${{ secrets.CLOUDINARY_API_SECRET }}"
+            echo "SetEnv GOOGLE_CLIENT_ID ${{ secrets.VITE_GOOGLE_CLIENT_ID }}"
             echo ""
             echo "$ORIGINAL"
           } > "$HTACCESS"
