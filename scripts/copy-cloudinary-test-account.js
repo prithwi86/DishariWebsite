@@ -5,14 +5,15 @@
  *
  *   node scripts/copy-cloudinary-test-account.js           # dry run: lists what would be copied
  *   node scripts/copy-cloudinary-test-account.js --copy    # performs the copy
+ *   ... --copy --overwrite-json                            # also replaces JSON files that already exist in the target
  *
  * Source: credentials from .env.local (the Dishari account) — only ever read.
  * Target: credentials from .env.personal.local (CLOUDINARY_CLOUD_NAME / _API_KEY / _API_SECRET).
  *
  * Copies: the JSON files listed in public/data/admin-files.json (+ web-admin.json),
- * and the "Dishari/Upcoming" and "Dishari/Past Events" asset folders (recursively,
- * same public_ids, asset folders and tags). Images are uploaded to the target by
- * URL, so nothing is downloaded locally. Re-running skips what already exists.
+ * and every asset folder under "Dishari" (recursively, same public_ids, asset folders
+ * and tags; the Cloudinary "samples" demo folder is skipped). Images are uploaded to
+ * the target by URL, so nothing is downloaded locally. Re-running skips what already exists.
  */
 import { v2 as cloudinary } from 'cloudinary'
 import dotenv from 'dotenv'
@@ -22,7 +23,8 @@ import { fileURLToPath } from 'url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const doCopy = process.argv.includes('--copy')
-const FOLDERS = ['Dishari/Upcoming', 'Dishari/Past Events']
+const overwriteJson = process.argv.includes('--overwrite-json')
+const ROOT_FOLDER = 'Dishari'
 const CONCURRENCY = 4
 
 function readEnvFile(name) {
@@ -101,18 +103,25 @@ for (const id of jsonIds) {
     console.log(`  - ${id}: not in source (HTTP ${res.status}), skipped`)
     continue
   }
+  // Existing target files may hold test edits, so they are kept unless --overwrite-json is given
+  if (!overwriteJson) {
+    const existing = await fetch(`https://res.cloudinary.com/${dst.cloud_name}/raw/upload/${encodeURIComponent(id)}`)
+    if (existing.ok) {
+      console.log(`  - ${id}: already in target, kept`)
+      continue
+    }
+  }
   console.log(`  - ${id}`)
   jsonToCopy.push({ id, text: await res.text() })
 }
 
-// 2. Assets
+// 2. Assets (the root folder itself only holds the JSON files, which are copied above)
+const folders = (await listFolders(ROOT_FOLDER)).filter((f) => f !== ROOT_FOLDER)
 const assets = []
-for (const root of FOLDERS) {
-  for (const folder of await listFolders(root)) {
-    const found = await listAssets(folder)
-    console.log(`Folder "${folder}": ${found.length} asset(s)`)
-    assets.push(...found)
-  }
+for (const folder of folders) {
+  const found = await listAssets(folder)
+  if (found.length > 0) console.log(`Folder "${folder}": ${found.length} asset(s)`)
+  assets.push(...found)
 }
 console.log(`\nTotal: ${jsonToCopy.length} JSON file(s), ${assets.length} asset(s).`)
 
@@ -152,14 +161,13 @@ await pool(assets, async (asset) => {
 
 // Verify the folder structure landed in the target
 let mismatch = 0
-for (const root of FOLDERS) {
-  for (const folder of await listFolders(root)) {
-    const expected = (await listAssets(folder)).length
-    const res = await cloudinary.search.expression(`asset_folder="${folder}"`).max_results(500).execute(dst)
-    const actual = (res.resources || []).length
-    if (actual !== expected) mismatch++
-    console.log(`  ${actual === expected ? 'OK ' : 'DIFF'} ${folder}: source ${expected}, target ${actual}`)
-  }
+for (const folder of folders) {
+  const expected = (await listAssets(folder)).length
+  if (expected === 0) continue
+  const res = await cloudinary.search.expression(`asset_folder="${folder}"`).max_results(500).execute(dst)
+  const actual = (res.resources || []).length
+  if (actual !== expected) mismatch++
+  console.log(`  ${actual === expected ? 'OK ' : 'DIFF'} ${folder}: source ${expected}, target ${actual}`)
 }
 
 console.log(`\nDone. ${failed} upload failure(s), ${mismatch} folder mismatch(es).`)

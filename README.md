@@ -142,7 +142,7 @@ Admins archive finished events from **Dashboard → Archive Events** (`/admin/ar
 First-time setup: `node scripts/seed-past-events-index.js --upload` creates the index from the existing past-event folders (run without `--upload` for a dry run). Local dev, dev and prod all share one Cloudinary account, so archiving writes to the real data. To test safely, use a separate personal Cloudinary account:
 
 1. Create `.env.personal.local` (gitignored) with that account's `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, plus `VITE_CLOUDINARY_CLOUD_NAME` (same cloud name) and `CLOUDINARY_ALLOW_SELF_SIGNED_CERTS=true` if you need it.
-2. `node scripts/copy-cloudinary-test-account.js` (dry run) then `... --copy` copies the event JSON files and the `Dishari/Upcoming` and `Dishari/Past Events` folders into it. The Dishari account is only read.
+2. `node scripts/copy-cloudinary-test-account.js` (dry run) then `... --copy` copies the admin JSON files and every folder under `Dishari/` into it (skipping Cloudinary's `samples`). The Dishari account is only read.
 3. Point the tools at it with `DISHARI_ENV_FILE`, e.g. in PowerShell: `$env:DISHARI_ENV_FILE='.env.personal.local'; node scripts/seed-past-events-index.js --upload` (creates the index there), then `$env:DISHARI_ENV_FILE='.env.personal.local'; npm run dev`.
 4. Clear it afterwards: `Remove-Item Env:DISHARI_ENV_FILE`.
 
