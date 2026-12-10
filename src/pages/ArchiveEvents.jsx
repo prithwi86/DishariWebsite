@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { CLOUD_NAME } from '../utils/cloudinary'
 import { usDateToIso, isEnded, isValidEventId, buildArchiveEntry } from '../utils/archiveEvents'
 
-const UPCOMING_ID = 'upcoming-events.json'
+const UPCOMING_ID = import.meta.env.VITE_UPCOMING_EVENTS_ID || 'upcoming-events.json'
 const PAST_INDEX_ID = import.meta.env.VITE_PAST_EVENTS_INDEX_ID || 'past-events-index.json'
 const SAVE_URL = import.meta.env.DEV ? '/api/cloudinary/upload' : '/api/cloudinary-upload.php'
 const SIGN_URL = import.meta.env.DEV ? '/api/cloudinary/sign' : '/api/cloudinary-sign.php'

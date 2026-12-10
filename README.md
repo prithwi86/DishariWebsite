@@ -139,7 +139,7 @@ Admins archive finished events from **Dashboard → Archive Events** (`/admin/ar
 - The sync script (`npm run sync`) builds `past-events.json` from that index. If the index doesn't exist, it falls back to the legacy `<N>_<Name>` folders.
 - Changes are saved to Cloudinary only — run the **Deploy to Prod** / **Deploy to Dev** workflow to publish.
 
-First-time setup: `node scripts/seed-past-events-index.js --upload` creates the index from the existing past-event folders (run without `--upload` for a dry run). Set `CLOUDINARY_PAST_EVENTS_INDEX_ID` (sync/seed) and `VITE_PAST_EVENTS_INDEX_ID` (admin UI) to use a separate test index instead of `past-events-index.json`. The workflows also pass `GOOGLE_CLIENT_ID` to PHP via `.htaccess` so the sign endpoint can check the token audience.
+First-time setup: `node scripts/seed-past-events-index.js --upload` creates the index from the existing past-event folders (run without `--upload` for a dry run). Local dev, dev and prod all share one Cloudinary account, so archiving writes to the real data. To test safely, point everything at test copies: `CLOUDINARY_PAST_EVENTS_INDEX_ID` / `VITE_PAST_EVENTS_INDEX_ID` (index), `CLOUDINARY_UPCOMING_EVENTS_ID` / `VITE_UPCOMING_EVENTS_ID` (upcoming events; the file must already exist in Cloudinary) and `CLOUDINARY_PAST_EVENTS_FOLDER` (photo folder). The workflows also pass `GOOGLE_CLIENT_ID` to PHP via `.htaccess` so the sign endpoint can check the token audience.
 
 ## Deployment
 
