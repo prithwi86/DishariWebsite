@@ -85,6 +85,22 @@ function Dashboard() {
           )}
         </button>
 
+        {/* Archive Events (Admin) */}
+        <button
+          className={`dash-card dash-card-admin glass ${!loaded ? 'dash-card-loading' : ''} ${loaded && !adminAllowed ? 'dash-card-disabled' : ''}`}
+          onClick={() => { if (adminAllowed && loaded) navigate('/admin/archive-events') }}
+          disabled={!loaded || !adminAllowed}
+        >
+          <div className="dash-card-icon">
+            <i className="fas fa-box-archive"></i>
+          </div>
+          <h4>Archive Events</h4>
+          <p>Move finished events to Past Events with photos and a banner, and show or hide past events.</p>
+          {loaded && !adminAllowed && (
+            <span className="dash-card-badge"><i className="fas fa-lock"></i> Restricted</span>
+          )}
+        </button>
+
         {/* Reports */}
         <button
           className="dash-card dash-card-reports glass"

@@ -10,7 +10,8 @@
  *   2. Tag carousel images with the tag "carousel"
  */
 
-export const CLOUD_NAME = 'dqcmzcbrp'
+// Override with VITE_CLOUDINARY_CLOUD_NAME to point the admin pages at a test account
+export const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'dqcmzcbrp'
 export const PAST_EVENTS_FOLDER = 'Dishari/Past Events'
 export const UPCOMING_FOLDER = 'Dishari/Upcoming'
 
