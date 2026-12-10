@@ -139,7 +139,14 @@ Admins archive finished events from **Dashboard → Archive Events** (`/admin/ar
 - The sync script (`npm run sync`) builds `past-events.json` from that index. If the index doesn't exist, it falls back to the legacy `<N>_<Name>` folders.
 - Changes are saved to Cloudinary only — run the **Deploy to Prod** / **Deploy to Dev** workflow to publish.
 
-First-time setup: `node scripts/seed-past-events-index.js --upload` creates the index from the existing past-event folders (run without `--upload` for a dry run). Local dev, dev and prod all share one Cloudinary account, so archiving writes to the real data. To test safely, point everything at test copies: `CLOUDINARY_PAST_EVENTS_INDEX_ID` / `VITE_PAST_EVENTS_INDEX_ID` (index), `CLOUDINARY_UPCOMING_EVENTS_ID` / `VITE_UPCOMING_EVENTS_ID` (upcoming events; the file must already exist in Cloudinary) and `CLOUDINARY_PAST_EVENTS_FOLDER` (photo folder). The workflows also pass `GOOGLE_CLIENT_ID` to PHP via `.htaccess` so the sign endpoint can check the token audience.
+First-time setup: `node scripts/seed-past-events-index.js --upload` creates the index from the existing past-event folders (run without `--upload` for a dry run). Local dev, dev and prod all share one Cloudinary account, so archiving writes to the real data. To test safely, use a separate personal Cloudinary account:
+
+1. Create `.env.personal.local` (gitignored) with that account's `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, plus `VITE_CLOUDINARY_CLOUD_NAME` (same cloud name) and `CLOUDINARY_ALLOW_SELF_SIGNED_CERTS=true` if you need it.
+2. `node scripts/copy-cloudinary-test-account.js` (dry run) then `... --copy` copies the event JSON files and the `Dishari/Upcoming` and `Dishari/Past Events` folders into it. The Dishari account is only read.
+3. Point the tools at it with `DISHARI_ENV_FILE`, e.g. in PowerShell: `$env:DISHARI_ENV_FILE='.env.personal.local'; node scripts/seed-past-events-index.js --upload` (creates the index there), then `$env:DISHARI_ENV_FILE='.env.personal.local'; npm run dev`.
+4. Clear it afterwards: `Remove-Item Env:DISHARI_ENV_FILE`.
+
+Everything else still reads `public/data` locally, and the `.env.personal.local` values override `.env.local`. The workflows also pass `GOOGLE_CLIENT_ID` to PHP via `.htaccess` so the sign endpoint can check the token audience.
 
 ## Deployment
 

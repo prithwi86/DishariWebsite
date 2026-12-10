@@ -8,6 +8,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const ROOT = resolve(__dirname, '..');
 
+// DISHARI_ENV_FILE (e.g. .env.personal.local) is loaded first and wins, so a test Cloudinary account can be targeted
+if (process.env.DISHARI_ENV_FILE) dotenv.config({ path: resolve(ROOT, process.env.DISHARI_ENV_FILE) });
 dotenv.config({ path: resolve(ROOT, '.env.local') });
 dotenv.config();
 

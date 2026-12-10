@@ -14,6 +14,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+if (process.env.DISHARI_ENV_FILE) dotenv.config({ path: resolve(ROOT, process.env.DISHARI_ENV_FILE) });
 dotenv.config({ path: resolve(ROOT, '.env.local') });
 dotenv.config();
 

@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react'
 import dotenv from 'dotenv'
 import { resolve } from 'path'
 
+// DISHARI_ENV_FILE (e.g. .env.personal.local) is loaded first and wins, so a test Cloudinary account can be targeted
+if (process.env.DISHARI_ENV_FILE) dotenv.config({ path: resolve(process.cwd(), process.env.DISHARI_ENV_FILE) })
 dotenv.config({ path: resolve(process.cwd(), '.env.local') })
 dotenv.config()
 
