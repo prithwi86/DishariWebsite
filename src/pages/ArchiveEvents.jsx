@@ -1,56 +1,14 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { CLOUD_NAME, PAST_EVENTS_FOLDER } from '../utils/cloudinary'
+import { PAST_EVENTS_FOLDER } from '../utils/cloudinary'
 import {
   usDateToIso, isEnded, isValidEventId, buildArchiveEntry, isSupportedPhoto, pastEventFolderName,
 } from '../utils/archiveEvents'
+import { UPCOMING_ID, PAST_INDEX_ID, MAX_FILE_MB, fetchRaw, saveRaw, uploadImage } from '../utils/adminCloudinary'
+import { useAdminAccessDenied } from '../utils/useAdminAccess'
 
-const UPCOMING_ID = import.meta.env.VITE_UPCOMING_EVENTS_ID || 'upcoming-events.json'
-const PAST_INDEX_ID = import.meta.env.VITE_PAST_EVENTS_INDEX_ID || 'past-events-index.json'
-const SAVE_URL = import.meta.env.DEV ? '/api/cloudinary/upload' : '/api/cloudinary-upload.php'
-const SIGN_URL = import.meta.env.DEV ? '/api/cloudinary/sign' : '/api/cloudinary-sign.php'
 const DEPLOY_URL = 'https://github.com/prithwi86/DishariWebsite/actions'
-const MAX_FILE_MB = 10
-
-/** Fetch a raw JSON file from Cloudinary; null when it does not exist. */
-async function fetchRaw(id) {
-  const res = await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/raw/upload/${encodeURIComponent(id)}?_=${Date.now()}`)
-  if (res.status === 404) return null
-  if (!res.ok) throw new Error(`Failed to load ${id} (HTTP ${res.status})`)
-  return res.json()
-}
-
-async function saveRaw(id, data) {
-  const res = await fetch(SAVE_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ publicId: id, content: JSON.stringify(data, null, 2) }),
-  })
-  const body = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(body.error || `Failed to save ${id}`)
-}
-
-/** Upload one photo straight to Cloudinary using a server-signed request. */
-async function uploadPhoto(file, folderName, isBanner, credential) {
-  const signRes = await fetch(SIGN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ idToken: credential, folderName, banner: isBanner }),
-  })
-  const signed = await signRes.json().catch(() => ({}))
-  if (!signRes.ok) throw new Error(signed.error || 'Could not get upload signature')
-
-  const form = new FormData()
-  form.append('file', file)
-  form.append('api_key', signed.apiKey)
-  form.append('signature', signed.signature)
-  Object.entries(signed.params).forEach(([key, value]) => form.append(key, value))
-
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${signed.cloudName}/image/upload`, { method: 'POST', body: form })
-  const body = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(body.error?.message || 'Upload failed')
-}
 
 /**
  * Photo chooser with thumbnails and a banner selector.
@@ -152,7 +110,7 @@ function ArchiveModal({ event, resolvedEvent, credential, onClose, onDone }) {
         for (const [i, item] of files.entries()) {
           if (item.uploaded) continue
           setProgress(`Uploading photo ${i + 1} of ${files.length}…`)
-          await uploadPhoto(item.file, event.id, bannerChoice === item.key, credential)
+          await uploadImage({ file: item.file, scope: 'past', folderName: event.id, banner: bannerChoice === item.key, credential })
           setFiles((prev) => prev.map((f) => (f.key === item.key ? { ...f, uploaded: true } : f)))
         }
 
@@ -237,7 +195,7 @@ function AddPhotosModal({ row, currentBanner, credential, onClose, onDone }) {
       const pending = files.filter((f) => !f.uploaded)
       for (const [i, item] of pending.entries()) {
         setProgress(`Uploading photo ${i + 1} of ${pending.length}…`)
-        await uploadPhoto(item.file, folderName, bannerChoice === item.key, credential)
+        await uploadImage({ file: item.file, scope: 'past', folderName, banner: bannerChoice === item.key, credential })
         setFiles((prev) => prev.map((f) => (f.key === item.key ? { ...f, uploaded: true } : f)))
       }
 
@@ -290,26 +248,16 @@ function AddPhotosModal({ row, currentBanner, credential, onClose, onDone }) {
 function ArchiveEvents() {
   const { user, credential } = useAuth()
   const navigate = useNavigate()
-  const [accessDenied, setAccessDenied] = useState(false)
+  const location = useLocation()
+  const accessDenied = useAdminAccessDenied(user)
   const [data, setData] = useState(null)
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(location.state?.notice || '')
   const [target, setTarget] = useState(null)
   const [photoTarget, setPhotoTarget] = useState(null)
   const [saving, setSaving] = useState(false)
-
-  useEffect(() => {
-    if (!user) return
-    fetch('/data/web-admin.json')
-      .then((r) => (r.ok ? r.json() : { emails: [] }))
-      .then((al) => {
-        const emails = (al.emails || []).map((e) => e.toLowerCase())
-        if (emails.length && !emails.includes(user.email.toLowerCase())) setAccessDenied(true)
-      })
-      .catch(() => {})
-  }, [user])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -405,7 +353,12 @@ function ArchiveEvents() {
 
       {data && (
         <>
-          <h2 className="arch-section-title">Upcoming events</h2>
+          <div className="arch-section-head">
+            <h2 className="arch-section-title">Upcoming events</h2>
+            <button className="admin-btn admin-btn-save" onClick={() => navigate('/admin/upcoming-events/new')}>
+              <i className="fas fa-plus"></i> Add upcoming event
+            </button>
+          </div>
           {upcoming.length === 0 && <p className="arch-empty">No upcoming events.</p>}
           <div className="arch-list">
             {upcoming.map((ev) => {

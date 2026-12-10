@@ -22,6 +22,7 @@ const Admin = lazy(() => import('./pages/Admin'))
 const Reports = lazy(() => import('./pages/Reports'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const ArchiveEvents = lazy(() => import('./pages/ArchiveEvents'))
+const UpcomingEventEditor = lazy(() => import('./pages/UpcomingEventEditor'))
 
 function App() {
   return (
@@ -45,6 +46,7 @@ function App() {
         <Route path="/reports" element={<Suspense fallback={<div>Loading…</div>}><Reports /></Suspense>} />
         <Route path="/dashboard" element={<Suspense fallback={<div>Loading…</div>}><Dashboard /></Suspense>} />
         <Route path="/admin/archive-events" element={<Suspense fallback={<div>Loading…</div>}><ArchiveEvents /></Suspense>} />
+        <Route path="/admin/upcoming-events/new" element={<Suspense fallback={<div>Loading…</div>}><UpcomingEventEditor /></Suspense>} />
       </Routes>
       <Footer />
       <ScrollToTopButton />

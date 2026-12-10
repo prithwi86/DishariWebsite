@@ -12,10 +12,14 @@
  *   GOOGLE_CLIENT_ID                 (optional – enforces the token audience)
  *   ALLOWED_DOMAIN                   (optional – defaults to dishariboston.org)
  *   CLOUDINARY_PAST_EVENTS_FOLDER    (optional – defaults to "Dishari/Past Events")
+ *   CLOUDINARY_UPCOMING_FOLDER       (optional – defaults to "Dishari/Upcoming")
  *
- * Request:  POST { idToken, folderName, banner: bool }
- *           folderName is the event's sub-folder under the past-events folder
- *           (e.g. "Agomoni2026" or "1_Picnic 2026").
+ * Request:  POST { idToken, scope, folderName, banner, carousel, order }
+ *   scope "past" (default): folderName is the event's sub-folder under the past-events
+ *       folder (e.g. "Agomoni2026" or "1_Picnic 2026"); banner => tagged "banner".
+ *   scope "upcoming": folderName is "<eventId>" or "<eventId>/<subEventId>" under the
+ *       upcoming folder; banner => public_id "Banner_…"; carousel (+ order) => tagged
+ *       "carousel" and "order-N" for the home-page carousel.
  * Response: { cloudName, apiKey, signature, params: { ... } }
  */
 
@@ -89,20 +93,61 @@ if (is_readable($adminFile)) {
 }
 
 // ── Validate input ─────────────────────────────────────────────
-if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9 _\-]{0,99}$/', $folderName)) {
-    fail(400, 'Invalid folderName');
+$scope = $input['scope'] ?? 'past';
+$carousel = !empty($input['carousel']);
+$order = (int)($input['order'] ?? 0);
+
+if ($scope === 'upcoming') {
+    // "<eventId>" or "<eventId>/<subEventId>", each a plain folder-safe name
+    $segments = explode('/', (string)$folderName);
+    if (count($segments) > 2) {
+        fail(400, 'Invalid folderName');
+    }
+    foreach ($segments as $segment) {
+        if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9_\-]{0,99}$/', $segment)) {
+            fail(400, 'Invalid folderName');
+        }
+    }
+    $baseFolder = getenv('CLOUDINARY_UPCOMING_FOLDER') ?: 'Dishari/Upcoming';
+} elseif ($scope === 'past') {
+    if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9 _\-]{0,99}$/', (string)$folderName)) {
+        fail(400, 'Invalid folderName');
+    }
+    $baseFolder = getenv('CLOUDINARY_PAST_EVENTS_FOLDER') ?: 'Dishari/Past Events';
+} else {
+    fail(400, 'Invalid scope');
 }
 
 // ── Sign a fixed set of upload params ──────────────────────────
-$baseFolder = getenv('CLOUDINARY_PAST_EVENTS_FOLDER') ?: 'Dishari/Past Events';
 $params = [
-    'asset_folder'    => "$baseFolder/$folderName",
-    'timestamp'       => (string)time(),
-    'unique_filename' => 'true',
-    'use_filename'    => 'true',
+    'asset_folder' => "$baseFolder/$folderName",
+    'timestamp'    => (string)time(),
 ];
-if ($banner) {
-    $params['tags'] = 'banner';
+
+if ($scope === 'upcoming') {
+    // The sync treats files named "Banner…" as the event banner; carousel images are tagged
+    if ($banner) {
+        $params['public_id'] = 'Banner_' . end($segments) . '_' . bin2hex(random_bytes(4));
+    } else {
+        $params['unique_filename'] = 'true';
+        $params['use_filename'] = 'true';
+    }
+    $tags = [];
+    if ($carousel) {
+        $tags[] = 'carousel';
+        if ($order > 0 && $order <= 999999) {
+            $tags[] = "order-$order";
+        }
+    }
+    if ($tags) {
+        $params['tags'] = implode(',', $tags);
+    }
+} else {
+    $params['unique_filename'] = 'true';
+    $params['use_filename'] = 'true';
+    if ($banner) {
+        $params['tags'] = 'banner';
+    }
 }
 
 ksort($params);

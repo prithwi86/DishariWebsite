@@ -148,6 +148,14 @@ First-time setup: `node scripts/seed-past-events-index.js --upload` creates the 
 
 Everything else still reads `public/data` locally, and the `.env.personal.local` values override `.env.local`. The workflows also pass `GOOGLE_CLIENT_ID` to PHP via `.htaccess` so the sign endpoint can check the token audience.
 
+## Adding Upcoming Events
+
+On **Archive Events** click **Add upcoming event** (`/admin/upcoming-events/new`). The form mirrors `upcoming-events.json`: title, ID, display order, date/time/venue/address, description (one paragraph per line), video links, registration buttons, an optional donation button with sponsorship tiers, and any number of sub-events (each with its own details, registration buttons and images). Saving appends the event to `upcoming-events.json` in Cloudinary (after checking the ID isn't already used by an upcoming or past event).
+
+- Images are uploaded to `Dishari/Upcoming/<id>` (and `<id>/<subId>` for sub-events). The banner is stored as `Banner_<id>_…`, which is how the sync finds it; other images become the event gallery. "Show these images in the home-page carousel" tags them `carousel` + `order-N`.
+- `scope: "upcoming"` in `/api/cloudinary-sign.php` signs those uploads (optional env var `CLOUDINARY_UPCOMING_FOLDER`).
+- Like archiving, this only writes to Cloudinary; publish the site to make it live.
+
 ## Deployment
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for hosting instructions on Hostinger.

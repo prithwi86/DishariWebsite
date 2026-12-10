@@ -6747,11 +6747,73 @@ h3 {
 
 .arch-row input[type='date'],
 .arch-field input[type='text'],
-.arch-field input[type='date'] {
+.arch-field input[type='number'],
+.arch-field input[type='date'],
+.arch-field textarea {
     padding: 0.4rem 0.6rem;
     border: 1px solid #d1d5db;
     border-radius: 6px;
     font-size: 0.9rem;
+    font-family: inherit;
+}
+
+.arch-field textarea {
+    resize: vertical;
+}
+
+.arch-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.up-section {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 1rem 1.25rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.up-section h2 {
+    font-size: 1.15rem;
+    margin-bottom: 0.75rem;
+}
+
+.up-subtitle {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 0.95rem;
+}
+
+.up-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1rem;
+}
+
+.up-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #f9fafb;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.up-card h3 {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.admin-status ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+@media (max-width: 700px) {
+    .up-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .arch-badge {
